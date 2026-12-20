@@ -74,6 +74,10 @@ main:focus { outline: none; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; min-height: 44px; }
 .brand img { border-radius: 50%; }
 .brand-name { font-weight: 800; font-size: 1.0625rem; letter-spacing: -0.01em; }
+.demo-badge {
+  padding: 2px 8px; border: 1px solid var(--yellow); border-radius: 999px;
+  color: var(--yellow); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+}
 .status {
   display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px;
   border: 1px solid var(--line); border-radius: 999px;
