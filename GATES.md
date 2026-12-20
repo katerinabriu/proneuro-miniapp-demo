@@ -7,7 +7,7 @@ Scope: одностраничное приложение без сервера, 
 - [x] G1: Гость видит в афише гостевые цены, подписчик любого тарифа — цены резидента (логика расчёта)
   CHECK: node --test tests/core.test.js
   EXPECT: fail 0
-  EVIDENCE: automatic-evidence=v1; definition-sha256=cb20a531c8a833790e0863150dd708feb7564b5b03f9b6ac4120e3ba32bf0e43; exit=0; EXPECT=matched; output-sha256=89bcc05ed795452292bcd308b72347adc9659a8cb7778165ebd43d6164a4123b; output-bytes=1699; shell=/bin/sh; cwd=/Users/katerinabriu/Downloads/01-Проекты/02-AI2.0/05-ProNeuro; path=d80f930ef221/14 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=cb20a531c8a833790e0863150dd708feb7564b5b03f9b6ac4120e3ba32bf0e43; exit=0; EXPECT=matched; output-sha256=2258a1eda8b2b677a2de2b73e973bc3b69cf0143ce684226f8abb0c05d0c09c5; output-bytes=1699; shell=/bin/sh; cwd=/Users/katerinabriu/Downloads/01-Проекты/02-AI2.0/05-ProNeuro; path=d80f930ef221/14 entries
 
 - [x] G2: Разметка страницы и синтаксис скриптов без ошибок
   CHECK: npm run check

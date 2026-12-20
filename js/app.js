@@ -390,7 +390,10 @@
   };
 
   function currentRoute() {
-    var parts = window.location.hash.replace(/^#\/?/, '').split('/');
+    // Telegram при запуске дописывает в адрес свои данные (#tgWebAppData=…).
+    // Адреса экранов приложения всегда начинаются с «#/», всё остальное — главный экран.
+    var hash = window.location.hash;
+    var parts = (hash.indexOf('#/') === 0 ? hash.slice(2) : '').split('/');
     var name = parts[0] || 'events';
     return { name: name, id: parts[1] || '', def: ROUTES[name] || null };
   }

@@ -10,6 +10,14 @@ const Core = require('../js/core.js');
   const app = await start({ width: 375, height: 800 });
   const { page, go } = app;
   try {
+    // Запуск из Telegram: в адресе его служебные данные, а открыться должны «События»
+    await page.goto(app.base + '#tgWebAppData=query_id%3DAAE%26user%3D%257B%2522id%2522%253A1%257D&tgWebAppVersion=8.0&tgWebAppPlatform=ios');
+    assert.equal((await page.textContent('h1')).trim(), 'События', 'при запуске из Telegram открылся не главный экран');
+    assert.equal(await page.$$eval('[data-event]', (e) => e.length), Data.events.length);
+    await go('#/nothing-here');
+    assert.equal((await page.textContent('h1')).trim(), 'Такой страницы нет');
+    await page.goto(app.base);
+
     // «Афиша» переименована в «События»
     assert.equal((await page.textContent('.tab[data-tab="events"] .tab-label')).trim(), 'События');
     assert.equal((await page.textContent('h1')).trim(), 'События');
