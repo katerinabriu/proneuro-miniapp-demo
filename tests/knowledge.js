@@ -49,8 +49,8 @@ const Core = require('../js/core.js');
 
     // Поиск: список сужается, оглавление прячется, курсор остаётся в поле
     await page.click('#kb-q');
-    await page.keyboard.type('саакян');
-    assert.deepEqual(await page.$$eval('[data-article]', (e) => e.map((x) => x.getAttribute('data-article'))), Core.search(Data.knowledge, 'саакян').map((k) => k.id));
+    await page.keyboard.type('художник');
+    assert.deepEqual(await page.$$eval('[data-article]', (e) => e.map((x) => x.getAttribute('data-article'))), Core.search(Data.knowledge, 'художник').map((k) => k.id));
     assert.equal(await page.getAttribute('.found', 'data-found'), '1');
     assert.equal(await page.isVisible('#kb-toc'), false, 'оглавление не спряталось при поиске');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'kb-q', 'курсор ушёл из поля поиска');

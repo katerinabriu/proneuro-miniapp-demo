@@ -104,7 +104,7 @@ test('поиск находит по названию, автору, форма�
   const ids = (q) => Core.search(Data.knowledge, q).map((k) => k.id);
   assert.equal(ids('').length, Data.knowledge.length);
   assert.deepEqual(ids('долголетие'), ['longevity-air']);
-  assert.deepEqual(ids('СААКЯН'), ['two-modes']);
+  assert.deepEqual(ids('ХУДОЖНИК'), ['eyes']);
   assert.deepEqual(ids('журнал'), ['neuroscope']);
   assert.deepEqual(ids('учеными'), ['neuroscope']);          // в тексте «учёными»
   assert.deepEqual(ids('мышление').sort(), ['energy', 'two-modes']);   // название рубрики
