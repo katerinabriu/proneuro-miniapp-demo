@@ -20,9 +20,10 @@ const Core = require('../js/core.js');
 
     // Карточки: у каждого материала картинка, у видео — кнопка воспроизведения
     await go('#/knowledge');
+    await page.evaluate(() => Promise.all(Array.from(document.images).map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); })));
     const cards = await page.$$eval('[data-article]', (els) => els.map((el) => ({
       id: el.getAttribute('data-article'),
-      cover: !!el.querySelector('svg.cover') && el.querySelector('svg.cover').getBoundingClientRect().height > 100,
+      cover: (() => { const i = el.querySelector('img.cover'); return !!i && i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().height > 100; })(),
       play: !!el.querySelector('.play')
     })));
     assert.equal(cards.length, Data.knowledge.length);

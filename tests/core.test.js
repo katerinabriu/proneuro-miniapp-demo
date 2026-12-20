@@ -131,3 +131,12 @@ test('комментарий сохраняется у материала; пу�
   Core.save(store, s);
   assert.deepEqual(Core.load(store).comments, s.comments);
 });
+
+test('у каждого материала базы знаний есть файл картинки', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  for (const k of Data.knowledge) {
+    const file = path.join(__dirname, '..', k.image);
+    assert.ok(fs.existsSync(file) && fs.statSync(file).size > 10000, k.image);
+  }
+});

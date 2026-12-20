@@ -220,12 +220,18 @@
       (k.duration ? '<span class="badge badge-time">' + esc(k.duration) + '</span>' : '');
   }
 
+  function kbCover(k) {
+    return k.image
+      ? '<img class="cover" src="' + esc(k.image) + '" alt="" width="960" height="542" loading="lazy">'
+      : Art.cover(k.art);
+  }
+
   function kbCard(k) {
     var open = Core.canAccess(k.level, state);
     var n = Core.commentsFor(state, k.id).length;
     return '<li><a class="card kb-card' + (open ? '' : ' is-locked') + '" href="#/article/' + k.id + '" data-article="' + k.id + '" data-open="' + (open ? '1' : '0') + '"' +
       (k.media === 'video' ? ' data-video' : '') + '>' +
-      '<div class="media">' + Art.cover(k.art) + mediaBadges(k, open) + '</div>' +
+      '<div class="media">' + kbCover(k) + mediaBadges(k, open) + '</div>' +
       '<div class="card-body"><p class="eyebrow">' + esc(k.author) + '</p><h3>' + esc(k.title) + '</h3>' +
       '<p class="card-text clamp">' + esc(k.text[0]) + '</p>' +
       '<p class="price-row">' + (open ? '<span class="tag tag-cyan">открыто</span>' : lockNote(k.level)) +
@@ -282,10 +288,10 @@
     var media;
     if (k.media === 'video' && open) {
       media = k.link
-        ? '<a class="media media-big" href="' + esc(k.link) + '" target="_blank" rel="noopener" data-video-preview>' + Art.cover(k.art) + badges + '<span class="sr">Смотреть видео</span></a>'
-        : '<button class="media media-big" type="button" data-action="demo-video" data-video-preview>' + Art.cover(k.art) + badges + '<span class="sr">Смотреть видео</span></button>';
+        ? '<a class="media media-big" href="' + esc(k.link) + '" target="_blank" rel="noopener" data-video-preview>' + kbCover(k) + badges + '<span class="sr">Смотреть видео</span></a>'
+        : '<button class="media media-big" type="button" data-action="demo-video" data-video-preview>' + kbCover(k) + badges + '<span class="sr">Смотреть видео</span></button>';
     } else {
-      media = '<div class="media media-big">' + Art.cover(k.art) + badges + '</div>';
+      media = '<div class="media media-big">' + kbCover(k) + badges + '</div>';
     }
     var body = open
       ? '<div data-article-body>' + k.text.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') +

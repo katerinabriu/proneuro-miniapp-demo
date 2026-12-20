@@ -154,6 +154,7 @@
   ];
 
   knowledge.forEach(function (k) {
+    k.image = 'assets/covers/' + k.id + '.jpg';   // картинки сгенерированы в Krea, см. README
     for (var i = 0; i < sections.length; i++) if (sections[i].id === k.section) k.sectionTitle = sections[i].title;
   });
 
