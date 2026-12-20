@@ -99,3 +99,35 @@ test('суммы пишутся с пробелами между разряда�
   assert.equal(Core.formatRub(1690), '1\u00A0690\u00A0₽');
   assert.equal(Core.formatRub(167000), '167\u00A0000\u00A0₽');
 });
+
+test('поиск находит по названию, автору, формату и рубрике, без учёта регистра и «ё»', () => {
+  const ids = (q) => Core.search(Data.knowledge, q).map((k) => k.id);
+  assert.equal(ids('').length, Data.knowledge.length);
+  assert.deepEqual(ids('долголетие'), ['longevity-air']);
+  assert.deepEqual(ids('СААКЯН'), ['two-modes']);
+  assert.deepEqual(ids('журнал'), ['neuroscope']);
+  assert.deepEqual(ids('учеными'), ['neuroscope']);          // в тексте «учёными»
+  assert.deepEqual(ids('мышление').sort(), ['energy', 'two-modes']);   // название рубрики
+  assert.deepEqual(ids('мозга режима'), ['two-modes']);      // все слова сразу
+  assert.deepEqual(ids('такогословатутнет'), []);
+});
+
+test('каждый материал лежит в существующей рубрике, пустых рубрик нет', () => {
+  const known = Data.sections.map((s) => s.id);
+  for (const k of Data.knowledge) assert.ok(known.includes(k.section), k.id);
+  for (const s of Data.sections) assert.ok(Data.knowledge.some((k) => k.section === s.id), s.id);
+});
+
+test('комментарий сохраняется у материала; пустой и к закрытому материалу — нет', () => {
+  const guest = Core.emptyState();
+  const open = Data.knowledge.find((k) => k.level === 0);
+  const closed = Data.knowledge.find((k) => k.level === 2);
+  let s = Core.addComment(guest, open.id, '  Спасибо,\n очень   полезно  ', 'Катя', open.level, '2026-12-20T10:00:00Z');
+  assert.deepEqual(Core.commentsFor(s, open.id), [{ text: 'Спасибо, очень полезно', author: 'Катя', at: '2026-12-20T10:00:00Z' }]);
+  assert.equal(Core.addComment(s, open.id, '   ', 'Катя', open.level).comments[open.id].length, 1);
+  assert.equal(Core.commentsFor(Core.addComment(guest, closed.id, 'текст', 'Катя', closed.level), closed.id).length, 0);
+  assert.equal(Core.addComment(guest, open.id, 'я'.repeat(900), '', open.level).comments[open.id][0].text.length, 500);
+  const store = memoryStorage();
+  Core.save(store, s);
+  assert.deepEqual(Core.load(store).comments, s.comments);
+});

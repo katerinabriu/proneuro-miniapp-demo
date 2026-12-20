@@ -5,7 +5,7 @@
   "description": "Демо-прототип приложения сообщества PRO Neuro для Telegram",
   "scripts": {
     "check": "html-validate index.html && node --check js/core.js && node --check js/data.js && node --check js/art.js && node --check js/app.js && echo CHECK OK",
-    "test": "node --test tests/core.test.js && node tests/e2e.js && node tests/layout.js",
+    "test": "node --test tests/core.test.js && node tests/e2e.js && node tests/knowledge.js && node tests/layout.js",
     "start": "python3 -m http.server 4173"
   }
 }

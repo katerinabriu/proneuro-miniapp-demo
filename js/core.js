@@ -50,7 +50,7 @@
   }
 
   function emptyState() {
-    return { tier: null, tickets: [], orders: [], joined: [], requests: [], seq: 0 };
+    return { tier: null, tickets: [], orders: [], joined: [], requests: [], comments: {}, seq: 0 };
   }
 
   function clone(state) {
@@ -153,6 +153,35 @@
     return next;
   }
 
+  function commentsFor(state, id) {
+    return (state.comments && state.comments[id]) || [];
+  }
+
+  /* Комментировать может тот, кому материал открыт. Пустой текст не сохраняется. */
+  function addComment(state, id, text, author, requiredLevel, at) {
+    var clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 500);
+    if (!clean || !canAccess(requiredLevel, state)) return state;
+    var next = clone(state);
+    if (!next.comments[id]) next.comments[id] = [];
+    next.comments[id].push({ text: clean, author: author || 'Вы', at: at || '' });
+    return next;
+  }
+
+  function plain(s) {
+    return String(s).toLowerCase().replace(/ё/g, 'е');
+  }
+
+  /* Поиск по базе знаний: каждое слово запроса должно встретиться в названии,
+     авторе, формате, рубрике или тексте материала. */
+  function search(list, query) {
+    var words = plain(query || '').split(/\s+/).filter(Boolean);
+    if (!words.length) return list.slice();
+    return list.filter(function (k) {
+      var hay = plain([k.title, k.author, k.type, k.sectionTitle || '', (k.text || []).join(' ')].join(' '));
+      return words.every(function (w) { return hay.indexOf(w) !== -1; });
+    });
+  }
+
   function normalize(raw) {
     var base = emptyState();
     if (!raw || typeof raw !== 'object') return base;
@@ -160,6 +189,7 @@
     ['tickets', 'orders', 'joined', 'requests'].forEach(function (k) {
       if (Array.isArray(raw[k])) base[k] = raw[k];
     });
+    if (raw.comments && typeof raw.comments === 'object' && !Array.isArray(raw.comments)) base.comments = raw.comments;
     if (typeof raw.seq === 'number') base.seq = raw.seq;
     return base;
   }
@@ -194,6 +224,9 @@
     toggleGroup: toggleGroup,
     hasRequest: hasRequest,
     addRequest: addRequest,
+    commentsFor: commentsFor,
+    addComment: addComment,
+    search: search,
     load: load,
     save: save
   };

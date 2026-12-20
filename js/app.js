@@ -15,6 +15,7 @@
   var state = Core.load(window.localStorage);
   var userName = '';
   var pending = null;      // что сейчас оплачивают
+  var kbQuery = '';        // что набрано в поиске по базе знаний
   var toastTimer = null;
   var tg = null;
 
@@ -104,7 +105,7 @@
         '</div></a></li>';
     }).join('');
 
-    return pageHead('Афиша', 'Встречи, конференции и замеры в лаборатории.') + banner +
+    return pageHead('События', 'Встречи, конференции и замеры в лаборатории.') + banner +
       '<ul class="grid">' + cards + '</ul>';
   }
 
@@ -118,7 +119,7 @@
       : '<button class="btn btn-primary" type="button" data-action="pay" data-kind="ticket" data-id="' + e.id + '">Купить билет за ' + rub(p.price) + '</button>' +
         (p.isMember ? '' : '<a class="btn btn-ghost" href="#/tariffs">Оформить подписку и платить ' + rub(p.member) + '</a>');
 
-    return backLink('#/', 'Афиша') +
+    return backLink('#/', 'События') +
       '<article class="detail">' + Art.cover(e.art) +
       '<div class="detail-body"><p class="eyebrow">' + esc(e.format) + '</p><h1>' + esc(e.title) + '</h1>' +
       '<ul class="facts"><li>' + Art.icons.clock + '<span>' + when(e.date) + ' по Москве</span></li>' +
@@ -212,28 +213,88 @@
       '</div></div></article>';
   }
 
+  /* Картинка материала: обложка, формат, а у видео — кнопка воспроизведения и длительность. */
+  function mediaBadges(k, open) {
+    return '<span class="badge badge-type">' + esc(k.type) + '</span>' +
+      (k.media === 'video' ? '<span class="play' + (open ? '' : ' is-off') + '">' + (open ? Art.icons.play : Art.icons.lock) + '</span>' : '') +
+      (k.duration ? '<span class="badge badge-time">' + esc(k.duration) + '</span>' : '');
+  }
+
+  function kbCard(k) {
+    var open = Core.canAccess(k.level, state);
+    var n = Core.commentsFor(state, k.id).length;
+    return '<li><a class="card kb-card' + (open ? '' : ' is-locked') + '" href="#/article/' + k.id + '" data-article="' + k.id + '" data-open="' + (open ? '1' : '0') + '"' +
+      (k.media === 'video' ? ' data-video' : '') + '>' +
+      '<div class="media">' + Art.cover(k.art) + mediaBadges(k, open) + '</div>' +
+      '<div class="card-body"><p class="eyebrow">' + esc(k.author) + '</p><h3>' + esc(k.title) + '</h3>' +
+      '<p class="card-text clamp">' + esc(k.text[0]) + '</p>' +
+      '<p class="price-row">' + (open ? '<span class="tag tag-cyan">открыто</span>' : lockNote(k.level)) +
+      (n ? '<span class="lock-note" data-comment-count="' + n + '">' + Art.icons.comment + '<span>' + n + '<span class="sr"> комментариев</span></span></span>' : '') +
+      '</p></div></a></li>';
+  }
+
+  function kbResults() {
+    if (kbQuery.trim()) {
+      var found = Core.search(Data.knowledge, kbQuery);
+      return '<p class="found" role="status" data-found="' + found.length + '">' +
+        (found.length ? 'Нашлось материалов: ' + found.length : 'Ничего не нашлось. Попробуйте другое слово: тему, автора или формат.') + '</p>' +
+        (found.length ? '<ul class="grid">' + found.map(kbCard).join('') + '</ul>' : '');
+    }
+    return Data.sections.map(function (s) {
+      var items = Data.knowledge.filter(function (k) { return k.section === s.id; });
+      return '<section class="block kb-section" id="sec-' + s.id + '" aria-labelledby="sec-' + s.id + '-title">' +
+        '<h2 id="sec-' + s.id + '-title" tabindex="-1">' + esc(s.title) + '</h2>' +
+        '<ul class="grid">' + items.map(kbCard).join('') + '</ul></section>';
+    }).join('');
+  }
+
   function viewKnowledge() {
-    var items = Data.knowledge.map(function (k) {
-      var open = Core.canAccess(k.level, state);
-      return '<li><a class="row row-link' + (open ? '' : ' is-locked') + '" href="#/article/' + k.id + '" data-article="' + k.id + '" data-open="' + (open ? '1' : '0') + '">' +
-        '<div class="row-main"><p class="eyebrow">' + esc(k.type) + ' · ' + esc(k.author) + '</p><h2>' + esc(k.title) + '</h2></div>' +
-        '<div class="row-action">' + (open ? '<span class="tag tag-cyan">открыто</span>' : lockNote(k.level)) + '</div></a></li>';
+    var toc = Data.sections.map(function (s) {
+      var n = Data.knowledge.filter(function (k) { return k.section === s.id; }).length;
+      return '<li><button class="toc-item" type="button" data-action="toc" data-id="' + s.id + '">' +
+        '<span>' + esc(s.title) + '</span><span class="toc-n">' + n + '</span></button></li>';
     }).join('');
     return pageHead('База знаний', 'Эфиры, статьи и записи встреч. Часть открыта всем, остальное — по подписке.') +
-      '<ul class="rows">' + items + '</ul>';
+      '<form class="search" role="search" data-search><label class="sr" for="kb-q">Поиск по базе знаний</label>' + Art.icons.search +
+      '<input id="kb-q" type="search" name="q" placeholder="Поиск: тема, автор, формат" autocomplete="off" value="' + esc(kbQuery) + '"></form>' +
+      '<nav class="toc" id="kb-toc" aria-labelledby="toc-title"' + (kbQuery.trim() ? ' hidden' : '') + '><h2 id="toc-title">Оглавление</h2><ol>' + toc + '</ol></nav>' +
+      '<div class="kb-results" id="kb-results">' + kbResults() + '</div>';
+  }
+
+  function commentsBlock(k) {
+    var list = Core.commentsFor(state, k.id);
+    var items = list.map(function (c) {
+      return '<li class="comment"><p class="comment-head"><strong>' + esc(c.author) + '</strong>' +
+        (c.at ? '<span>' + dateFmt.format(new Date(c.at)) + '</span>' : '') + '</p><p>' + esc(c.text) + '</p></li>';
+    }).join('');
+    return '<section class="block comments" aria-labelledby="c-title"><h2 id="c-title">Комментарии' + (list.length ? ' · ' + list.length : '') + '</h2>' +
+      (items ? '<ul class="comment-list" data-comments>' + items + '</ul>' : '<p class="empty">Пока никто не написал. Начните обсуждение.</p>') +
+      '<form class="comment-form" data-comment-form data-id="' + k.id + '"><label for="c-text">Ваш комментарий</label>' +
+      '<textarea id="c-text" name="text" rows="3" maxlength="500" required></textarea>' +
+      '<button class="btn btn-primary btn-small" type="submit">Отправить</button></form></section>';
   }
 
   function viewArticle(id) {
     var k = Data.byId(Data.knowledge, id);
     if (!k) return viewMissing();
     var open = Core.canAccess(k.level, state);
+    var badges = mediaBadges(k, open);
+    var media;
+    if (k.media === 'video' && open) {
+      media = k.link
+        ? '<a class="media media-big" href="' + esc(k.link) + '" target="_blank" rel="noopener" data-video-preview>' + Art.cover(k.art) + badges + '<span class="sr">Смотреть видео</span></a>'
+        : '<button class="media media-big" type="button" data-action="demo-video" data-video-preview>' + Art.cover(k.art) + badges + '<span class="sr">Смотреть видео</span></button>';
+    } else {
+      media = '<div class="media media-big">' + Art.cover(k.art) + badges + '</div>';
+    }
     var body = open
       ? '<div data-article-body>' + k.text.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') +
         (k.link ? '<a class="btn btn-secondary" href="' + esc(k.link) + '" target="_blank" rel="noopener">' + esc(k.linkText) + '</a>' : '') + '</div>'
       : lockedPanel('Этот материал открывается с тарифа ' + tierName(k.level) + '.', k.level);
     return backLink('#/knowledge', 'База знаний') +
-      '<article class="detail">' + Art.cover(k.art) +
-      '<div class="detail-body"><p class="eyebrow">' + esc(k.type) + ' · ' + esc(k.author) + '</p><h1>' + esc(k.title) + '</h1>' + body + '</div></article>';
+      '<article class="detail">' + media +
+      '<div class="detail-body"><p class="eyebrow">' + esc(k.sectionTitle) + ' · ' + esc(k.author) + '</p><h1>' + esc(k.title) + '</h1>' + body + '</div></article>' +
+      (open ? commentsBlock(k) : '');
   }
 
   function viewTariffs() {
@@ -296,7 +357,7 @@
     return pageHead('Профиль', '') +
       '<p class="hello"><span class="avatar" aria-hidden="true">' + esc(name.charAt(0).toUpperCase()) + '</span><span>' + esc(name) + '</span></p>' +
       plan +
-      section('tickets-title', 'Мои билеты', tickets ? '<ul class="tickets">' + tickets + '</ul>' : '', 'Билетов пока нет. Мероприятия — в <a href="#/">афише</a>.') +
+      section('tickets-title', 'Мои билеты', tickets ? '<ul class="tickets">' + tickets + '</ul>' : '', 'Билетов пока нет. Выберите что-нибудь в <a href="#/">событиях</a>.') +
       section('orders-title', 'Мои покупки', orders ? '<ul class="rows">' + orders + '</ul>' : '', 'Покупок пока нет. Загляните в <a href="#/market">маркет</a>.') +
       section('groups-title', 'Мои кластеры и клубы', groups ? '<ul class="chips">' + groups + '</ul>' : '', 'Вы пока никуда не вступили.') +
       '<section class="block demo" aria-labelledby="demo-title"><h2 id="demo-title">Это демо-версия</h2>' +
@@ -305,13 +366,13 @@
   }
 
   function viewMissing() {
-    return pageHead('Такой страницы нет', '') + '<a class="btn btn-primary" href="#/">Вернуться в афишу</a>';
+    return pageHead('Такой страницы нет', '') + '<a class="btn btn-primary" href="#/">Вернуться к событиям</a>';
   }
 
   /* ---------- маршруты ---------- */
 
   var ROUTES = {
-    events: { tab: 'events', title: 'Афиша', view: viewEvents },
+    events: { tab: 'events', title: 'События', view: viewEvents },
     event: { tab: 'events', title: 'Мероприятие', view: viewEvent, parent: '#/' },
     community: { tab: 'community', title: 'Сообщество', view: viewCommunity },
     market: { tab: 'market', title: 'Маркет', view: viewMarket },
@@ -365,8 +426,8 @@
       return t && {
         kind: kind, item: t, title: 'Подписка «' + t.name + '»', note: 'Первый месяц', sum: t.rub,
         done: 'Подписка оформлена',
-        doneText: 'Тариф «' + t.name + '» уже действует. Цены в афише пересчитаны.',
-        next: { href: '#/', label: 'Открыть афишу' }
+        doneText: 'Тариф «' + t.name + '» уже действует. Цены на события пересчитаны.',
+        next: { href: '#/', label: 'Открыть события' }
       };
     }
     if (kind === 'ticket') {
@@ -460,11 +521,45 @@
       commit(Core.addRequest(state, id, level));
       render(false);
       toast('Заявка отправлена');
+    } else if (action === 'toc') {
+      var title = document.getElementById('sec-' + id + '-title');
+      if (title) {
+        title.scrollIntoView({ block: 'start' });
+        title.focus({ preventScroll: true });
+      }
+    } else if (action === 'demo-video') {
+      toast('В демо видео не подключено');
     } else if (action === 'reset') {
       commit(Core.emptyState());
       render(false);
       toast('Демо сброшено. Вы снова гость');
     }
+  });
+
+  /* Поиск: обновляем только список, чтобы курсор оставался в поле. */
+  document.addEventListener('input', function (ev) {
+    if (ev.target.id !== 'kb-q') return;
+    kbQuery = ev.target.value;
+    var box = document.getElementById('kb-results');
+    var toc = document.getElementById('kb-toc');
+    if (box) box.innerHTML = kbResults();
+    if (toc) toc.hidden = !!kbQuery.trim();
+  });
+
+  document.addEventListener('submit', function (ev) {
+    var form = ev.target;
+    if (form.hasAttribute('data-search')) { ev.preventDefault(); return; }
+    if (!form.hasAttribute('data-comment-form')) return;
+    ev.preventDefault();
+    var id = form.getAttribute('data-id');
+    var k = Data.byId(Data.knowledge, id);
+    var before = Core.commentsFor(state, id).length;
+    commit(Core.addComment(state, id, form.elements.text.value, userName || 'Вы', k.level, new Date().toISOString()));
+    if (Core.commentsFor(state, id).length === before) return;
+    render(false);
+    toast('Комментарий добавлен');
+    var field = document.getElementById('c-text');
+    if (field) field.focus();
   });
 
   payDialog.addEventListener('close', function () { pending = null; });

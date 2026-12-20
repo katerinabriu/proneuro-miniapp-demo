@@ -65,6 +65,9 @@
     back: icon('<path d="M14.500 5.500L8 12l6.500 6.500"/>'),
     shield: icon('<path d="M12 3.500l7 2.600v5.400c0 4.300-2.900 7.400-7 9-4.100-1.600-7-4.700-7-9V6.100l7-2.600z"/><path d="M8.800 12.200l2.300 2.300 4.200-4.400"/>'),
     pin: icon('<path d="M12 21s6.500-5.600 6.500-11a6.500 6.500 0 0 0-13 0c0 5.400 6.500 11 6.500 11z"/><circle cx="12" cy="10" r="2.300"/>'),
+    play: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 5.6v12.8a1 1 0 0 0 1.5.9l10.4-6.4a1 1 0 0 0 0-1.8L10 4.7a1 1 0 0 0-1.5.9z" fill="currentColor"/></svg>',
+    comment: icon('<path d="M5 5.5h14A1.5 1.5 0 0 1 20.5 7v8.5A1.5 1.5 0 0 1 19 17h-6.5L8 20.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z"/>'),
+    search: icon('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>'),
     clock: icon('<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>')
   };
 

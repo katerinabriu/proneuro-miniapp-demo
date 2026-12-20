@@ -13,7 +13,7 @@ const shotsDir = shotsAt !== -1 ? process.argv[shotsAt + 1] : null;
 const ROUTES = [
   ['events', '#/'], ['event', '#/event/' + Data.events[0].id], ['community', '#/community'],
   ['market', '#/market'], ['product', '#/product/' + Data.products[0].id],
-  ['knowledge', '#/knowledge'], ['article', '#/article/' + Data.knowledge[2].id],
+  ['knowledge', '#/knowledge'], ['article', '#/article/' + Data.knowledge[0].id], ['article-locked', '#/article/' + Data.knowledge[2].id],
   ['tariffs', '#/tariffs'], ['profile', '#/profile']
 ];
 
@@ -65,6 +65,7 @@ async function tabStops(page, limit) {
           s = Core.buyTicket(s, Data.events[4]);
           s = Core.buyProduct(s, Data.products[3]);
           s = Core.toggleGroup(s, 'tours', Data.GROUP_LEVEL);
+          s = Core.addComment(s, Data.knowledge[0].id, 'Посмотрела запись. Про сон и утренний свет — самое полезное, уже пробую.', 'Катерина', 0, '2026-12-20T09:00:00Z');
           await page.evaluate(([k, v]) => localStorage.setItem(k, v), [Core.STORAGE_KEY, JSON.stringify(s)]);
           await page.reload();
         }
