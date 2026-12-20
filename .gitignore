@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+.env
+.env.*
+.unlazy/
+.unlazy-hook-state.json
+.playwright-cli/
+shots/
